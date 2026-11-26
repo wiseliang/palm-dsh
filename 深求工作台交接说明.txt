@@ -1,0 +1,24 @@
+深求工作台 v1.0.0 交接说明
+
+运行入口
+网页版 https://dsh.wiseliang.autos/palm/
+安卓 APK 深求工作台-v1.0.0.apk，支持 Android 8.0 及以上。安装后打开“深求工作台”，输入原工作台的入口账号和密码。手机与电脑使用同一套项目和会话。APK 通过 Android WebView 连接网页版，在系统文件选择器中选择附件、保存成果。
+GitHub https://github.com/wiseliang/palm-dsh
+版本 https://github.com/wiseliang/palm-dsh/releases/tag/v1.0.0
+
+代码与运行
+server.py 提供项目、会话、任务、上传和下载接口，SQLite 保存工作台数据。web/ 是界面。android/src/main/ 是 Android 客户端。palm-dsh.service 和 nginx-location.conf 是现行部署参考。
+阿里云应用路径 /opt/palm-dsh，运行状态和工作区 /var/lib/palm-dsh，服务 palm-dsh.service。Nginx 的 /palm/ 经 /run/palm-dsh/app.sock 转发，并继承 HTTPS 站点的入口认证。官方 Harness 网页使用独立的 deepseek-harness.service。
+工作台按任务启动 Harness SDK 进程，默认走 DeepSeek 账号模型。项目目录中用 inbox/ 收附件、outbox/ 放交付物。每次执行一个任务，单文件上传上限 10 MiB。
+升级服务器应用时，先备份 /var/lib/palm-dsh，再检查在途任务。服务重启会中断运行中的任务。部署后验证 systemctl is-active palm-dsh，以及入口匿名拒绝、登录后页面加载、任务和下载。备份应保护其中的认证文件。
+
+构建与签名
+Android 包名 cloud.wiseliang.dshworkbench，versionCode 1，minSdk 26，targetSdk 35。
+运行 android/build-apk 前，设置 ANDROID_JAR、AAPT2、R8_JAR、ZIPALIGN、APKSIGNER、WORKBENCH_KEYSTORE、WORKBENCH_PASSWORD_FILE。使用 Android API 35 平台、提供 D8 的 R8 包以及 JDK。构建输出在 android/build/。
+签名别名 workbench。签名材料由本项目私下保管，续发版本须使用同一签名，并提高 versionCode。签名材料、入口密码、服务端凭据均未放入此包或 GitHub。
+证书 SHA-256 ab9ec52fe6187e33f106231d545db4f328d9d8d7bf823a8d5ab5fbcc9b437aba
+APK SHA-256 975032850417fdd9539e9b1b65913d85dfd4c125895ec33a6bb6ca29092484df
+
+验证情况
+APK 已通过 zipalign 和 apksigner v2/v3 校验。此前网页版已通过跨浏览器提交任务、续聊与文件下载测试，发布时再次确认公网入口的 HTTP 认证。
+尚无连接的 Android 真机或模拟器。首次安装后应验收原生登录弹窗、上传附件、下载到系统文件夹，再从电脑打开同一会话核对结果。

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${ANDROID_JAR:?Set the Android API 35 android.jar path}"
+: "${AAPT2:?Set the aapt2 executable path}"
+: "${R8_JAR:?Set the R8 distribution jar path containing D8}"
+: "${ZIPALIGN:?Set the zipalign executable path}"
+: "${APKSIGNER:?Set the apksigner executable path}"
+: "${WORKBENCH_KEYSTORE:?Set the release keystore path}"
+: "${WORKBENCH_PASSWORD_FILE:?Set the keystore password file path}"
+mkdir -p build
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+mkdir "$scratch/classes"
+"$AAPT2" compile --dir src/main/res -o "$scratch/res.zip"
+"$AAPT2" link -I "$ANDROID_JAR" --manifest src/main/AndroidManifest.xml \
+    "$scratch/res.zip" -o "$scratch/resources.apk"
+mapfile -d '' -t sources < <(find src/main/java -name '*.java' -print0)
+javac --release 8 -encoding UTF-8 -classpath "$ANDROID_JAR" -d "$scratch/classes" "${sources[@]}"
+jar cf "$scratch/classes.jar" -C "$scratch/classes" .
+java -cp "$R8_JAR" com.android.tools.r8.D8 --release --min-api 26 \
+    --lib "$ANDROID_JAR" --output "$scratch" "$scratch/classes.jar"
+python3 - "$scratch" <<'PY'
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+import sys
+root = Path(sys.argv[1])
+with ZipFile(root / 'resources.apk', 'a', ZIP_DEFLATED) as archive:
+    archive.write(root / 'classes.dex', 'classes.dex')
+PY
+"$ZIPALIGN" -f 4 "$scratch/resources.apk" "$scratch/aligned.apk"
+"$APKSIGNER" sign --ks "$WORKBENCH_KEYSTORE" --ks-key-alias workbench \
+    --ks-pass "file:$WORKBENCH_PASSWORD_FILE" --out build/dsh-workbench-v1.0.0.apk "$scratch/aligned.apk"
+"$ZIPALIGN" -c 4 build/dsh-workbench-v1.0.0.apk
+"$APKSIGNER" verify --verbose --print-certs build/dsh-workbench-v1.0.0.apk

@@ -1,0 +1,11 @@
+远程工作台
+
+入口 https://dsh.wiseliang.autos/palm/
+使用部署时已有的浏览器入口账号密码。先选项目，再打开已有会话，或直接发送任务自动创建会话。附件和成果都在“项目文件”。手机浏览器菜单可添加到主屏幕。
+任务在服务器运行。重新打开同一项目和会话即可继续查看。每次最多运行一个任务，单文件上传上限 10 MiB。
+
+部署
+本包依赖 Python 3、Nginx 和系统上已安装的 DeepSeek Harness 0.2.2-rc.1。独立进程通过 SDK stdio 与 Harness 通信。server.py 中 DSH 路径和模型路由按本次部署设置。
+将应用文件复制到 /opt/palm-dsh，由 root 持有且允许服务账户读取。参考 palm-dsh.service 创建系统账户 palm-dsh，并使用 www-data 作为组。凭据由部署方单独配置在 /var/lib/palm-dsh/harness/.credentials.yaml。包内没有凭据和运行数据。
+将 nginx-location.conf 放入已启用个人认证的 HTTPS 虚拟主机内。此片段继承所在站点的认证设置。该服务通过 /run/palm-dsh/app.sock 接收 Nginx 请求。修改入口域名时同步设置 PALM_ORIGIN。
+SQLite、项目文件和 SDK 会话都在 /var/lib/palm-dsh。备份此目录时一并保护凭据。应用和官方 Harness 网页使用各自的会话记录。

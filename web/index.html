@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#244b49">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png">
+<link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script>
+<title>远程工作台</title></head>
+<body>
+<header class="bar"><div class="brand"><span class="mark" aria-hidden="true">掌</span><strong>远程工作台</strong></div><a href="/">Harness 官方界面</a></header>
+<main class="frame">
+<aside>
+<div class="label"><label for="project">项目</label><button type="button" id="addProject">新建</button></div>
+<select id="project"></select>
+<div class="label sessions"><span>会话</span><button type="button" id="addSession">新建</button></div>
+<nav id="sessions" aria-label="会话"></nav>
+</aside>
+<section class="desk">
+<div class="desk-top"><div><p id="projectTitle"></p><h1 id="title">工作台</h1></div><button id="openFiles" type="button">项目文件</button></div>
+<p id="notice" role="status"></p>
+<section id="log" aria-label="会话内容"><div class="empty">选择或新建会话，给 DeepSeek 布置一项任务。</div></section>
+<form id="composer"><label class="sr" for="prompt">任务内容</label><textarea id="prompt" rows="3" maxlength="12000" placeholder="写下你的任务。需要用到附件时，写明文件名。" required></textarea><div><small id="connection">连接中</small><button class="primary" type="submit">发送任务</button></div></form>
+</section></main>
+<dialog id="files"><div class="label"><h2>项目文件</h2><button id="closeFiles" type="button">关闭</button></div>
+<label class="upload">上传附件 <input id="upload" type="file"></label><p id="fileNotice" role="status"></p>
+<h3>成果</h3><ul id="outbox"></ul><h3>附件</h3><ul id="inbox"></ul></dialog>
+<dialog id="newProject"><form id="projectForm"><h2>新建项目</h2><label for="name">项目名称</label><input id="name" required maxlength="60"><div class="actions"><button type="button" id="cancelProject">取消</button><button type="submit" class="primary">创建项目</button></div></form></dialog>
+</body></html>

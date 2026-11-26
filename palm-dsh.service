@@ -1,0 +1,28 @@
+[Unit]
+Description=Independent DeepSeek Harness workspace
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=palm-dsh
+Group=www-data
+UMask=0077
+StateDirectory=palm-dsh
+StateDirectoryMode=0700
+RuntimeDirectory=palm-dsh
+RuntimeDirectoryMode=0750
+Environment=HOME=/var/lib/palm-dsh
+Environment=TZ=Asia/Shanghai
+WorkingDirectory=/var/lib/palm-dsh
+ExecStart=/usr/bin/python3 /opt/palm-dsh/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/palm-dsh /run/palm-dsh
+ProtectHome=yes
+MemoryHigh=540M
+MemoryMax=740M
+CPUQuota=100%
+[Install]
+WantedBy=multi-user.target
